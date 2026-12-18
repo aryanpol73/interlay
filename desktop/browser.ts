@@ -4,6 +4,15 @@ import { safeURL } from '../shared/domain'
 import type { z } from 'zod'
 export class Surfaces {
   views = new Map<string, WebContentsView>()
+  async forget(space: string) {
+    const partition = 'persist:space-' + space
+    const ses = session.fromPartition(partition)
+    for (const [id, view] of this.views)
+      if (view.webContents.session === ses) {
+        await this.handle({ id, space, action: 'close' })
+      }
+    await ses.clearData()
+  }
   partitions = new Set<string>()
   constructor(
     private win: BrowserWindow,
@@ -92,7 +101,7 @@ export class Surfaces {
     if (action === 'forward' && wc.navigationHistory.canGoForward()) wc.navigationHistory.goForward()
     if (action === 'reload') wc.reload()
     if (action === 'inspect') {
-      const code = `Array.from(document.querySelectorAll('button,a[href],input,textarea,select,[role]')).slice(0,100).map(x=>[x.getAttribute('role')||x.tagName.toLowerCase(),x.getAttribute('aria-label')||x.getAttribute('placeholder')||x.innerText.slice(0,80),x.id?'#'+x.id:''].join(' · ').slice(0,180))`
+      const code = `Array.from(document.querySelectorAll('button,a[href],input,textarea,select,[role]')).slice(0,100).map(x=>[x.getAttribute('role')||x.tagName.toLowerCase(),x.getAttribute('aria-label')||x.getAttribute('placeholder')||(x.innerText||'').slice(0,80),x.id?'#'+x.id:''].join(' · ').slice(0,180))`
       const result = await wc.executeJavaScriptInIsolatedWorld(999, [{ code }])
       return Array.isArray(result)
         ? result.filter((v: unknown) => typeof v === 'string').slice(0, 100)

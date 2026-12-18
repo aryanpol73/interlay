@@ -13,6 +13,7 @@ export const inputs = {
   save: stateSchema,
   choose: empty,
   revoke: z.object({ token: id }),
+  forget: z.object({ space: id }),
   list: z.object({ token: id, path }),
   read: z.object({ token: id, path }),
   write: z.object({ token: id, path, text: z.string().max(2_000_000), revision: z.string().length(64) }),
@@ -82,6 +83,7 @@ export type Output = {
   save: void
   choose: { name: string; token: string } | null
   revoke: void
+  forget: void
   list: FileItem[]
   read: { data: string; revision: string }
   write: string

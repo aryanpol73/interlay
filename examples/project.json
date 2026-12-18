@@ -1,0 +1,71 @@
+{
+  "id": "8d6fe09b-c0da-40a0-adb6-84b586a8c63a",
+  "name": "Project launch",
+  "steps": [
+    {
+      "id": "46c87dd7-52d2-47f0-8e36-dd7fc4d34372",
+      "kind": "trigger",
+      "value": "",
+      "app": "notes",
+      "x": 30,
+      "y": 65,
+      "needs": []
+    },
+    {
+      "id": "dc6cb40f-7818-4656-b921-bbf91c9c4e2f",
+      "kind": "open",
+      "value": "",
+      "app": "files",
+      "x": 250,
+      "y": 65,
+      "needs": [
+        "46c87dd7-52d2-47f0-8e36-dd7fc4d34372"
+      ]
+    },
+    {
+      "id": "2b27f094-b09a-4308-b372-9847a621bc47",
+      "kind": "open",
+      "value": "",
+      "app": "browser",
+      "x": 470,
+      "y": 65,
+      "needs": [
+        "dc6cb40f-7818-4656-b921-bbf91c9c4e2f"
+      ]
+    },
+    {
+      "id": "2b2aea9f-37a6-45d0-98ac-82fee76a8260",
+      "kind": "open",
+      "value": "",
+      "app": "terminal",
+      "x": 690,
+      "y": 65,
+      "needs": [
+        "2b27f094-b09a-4308-b372-9847a621bc47"
+      ]
+    },
+    {
+      "id": "797ae9cd-0fdb-4466-8ec3-ef637bf99164",
+      "kind": "approval",
+      "value": "Start the dev script for the selected project?",
+      "app": "notes",
+      "x": 910,
+      "y": 65,
+      "needs": [
+        "2b2aea9f-37a6-45d0-98ac-82fee76a8260"
+      ]
+    },
+    {
+      "id": "7ed7929f-a3d7-43f4-a649-791906ec3f70",
+      "kind": "command",
+      "value": "npm run dev",
+      "app": "notes",
+      "x": 1130,
+      "y": 65,
+      "needs": [
+        "797ae9cd-0fdb-4466-8ec3-ef637bf99164"
+      ]
+    }
+  ],
+  "interval": 0
+}

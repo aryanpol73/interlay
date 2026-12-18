@@ -8,6 +8,7 @@ import { stateSchema, type State } from '../shared/domain.ts'
 import type { DesktopEvent } from '../shared/bridge.ts'
 export class Storage {
   db: DatabaseSync
+  private linked = new Set<string>()
   constructor(path: string) {
     this.db = new DatabaseSync(path)
     this.db.exec('PRAGMA journal_mode=WAL;PRAGMA synchronous=FULL;PRAGMA secure_delete=ON;')
@@ -25,11 +26,24 @@ export class Storage {
     this.db.prepare('INSERT OR REPLACE INTO kv(k,v) VALUES (?,?)').run(k, v)
   }
   save(state: State) {
-    this.put('workspace', JSON.stringify(stateSchema.parse(state)))
+    const snapshot = stateSchema.parse(state)
+    const linked = new Set(snapshot.spaces.flatMap((s) => (s.root ? [s.root.token] : [])))
+    this.db.exec('BEGIN IMMEDIATE')
+    try {
+      for (const token of this.linked) if (!linked.has(token)) this.revoke(token)
+      this.put('workspace', JSON.stringify(snapshot))
+      this.db.exec('COMMIT')
+      this.linked = linked
+    } catch (e) {
+      this.db.exec('ROLLBACK')
+      throw e
+    }
   }
   load() {
     const data = this.value('workspace')
-    return data ? stateSchema.parse(JSON.parse(data)) : null
+    const snapshot = data ? stateSchema.parse(JSON.parse(data)) : null
+    this.linked = new Set(snapshot?.spaces.flatMap((s) => (s.root ? [s.root.token] : [])) || [])
+    return snapshot
   }
   async grant(dir: string) {
     const path = await realpath(dir)
@@ -78,7 +92,12 @@ export class Storage {
           throw Error('File changed, linked or read-only. Reload it before saving.')
         const encoded = Buffer.from(write.text)
         if (encoded.length > 2_000_000) throw Error('File exceeds 2 MB.')
-        await f.write(encoded, 0, encoded.length, 0)
+        let pos = 0
+        while (pos < encoded.length) {
+          const { bytesWritten } = await f.write(encoded, pos, encoded.length - pos, pos)
+          if (bytesWritten === 0) throw Error('Could not finish writing the file.')
+          pos += bytesWritten
+        }
         await f.truncate(encoded.length)
         await f.sync()
         return { revision: hash(encoded), data: write.text }

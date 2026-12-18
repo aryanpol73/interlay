@@ -34,6 +34,10 @@ import {
 } from '../shared/domain'
 import {
   useStore,
+  desktop,
+  call,
+  get,
+  report,
   modal,
   change,
   edit,
@@ -48,6 +52,7 @@ import {
   useUI,
 } from './store'
 import { AppIcon, Dialog, Empty, IconButton, Menu, Prompt, spaceIcons, useNow } from './ui'
+import { releaseHandle } from './services'
 import { send } from './assistant'
 const shortcuts: AppID[] = ['browser', 'files', 'terminal', 'notes', 'tasks', 'calendar', 'calculator']
 function SpaceCard({ space: a, list }: { space: Space; list: boolean }) {
@@ -58,10 +63,31 @@ function SpaceCard({ space: a, list }: { space: Space; list: boolean }) {
   const remove = () =>
     confirm(
       'Delete ' + a.name + '?',
-      'This removes its layout, notes, tasks and saved references from this device. Project files stay untouched.',
+      'This removes the layout, browser session, notes, tasks and folder access. Linked schedules will stop. Project files stay untouched.',
       'Delete workspace',
-      () => {
+      async () => {
+        if (
+          get().missions.some(
+            (m) => m.space === a.id && ['running', 'waiting', 'paused'].includes(m.state),
+          )
+        ) {
+          toast('Finish or cancel this workspace’s missions before deleting it.')
+          return
+        }
+        if (!desktop && a.root) releaseHandle(a.root.token)
+        if (desktop)
+          try {
+            await call('forget', { space: a.id })
+          } catch (e) {
+            report(e)
+            return
+          }
         change((s) => {
+          for (const f of s.flows)
+            if (f.space === a.id) {
+              f.interval = 0
+              delete f.next
+            }
           s.spaces = s.spaces.filter((w) => w.id !== a.id)
           if (s.active === a.id) s.active = ''
           log(s, 'Deleted ' + a.name)

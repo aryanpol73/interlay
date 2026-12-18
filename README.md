@@ -53,6 +53,8 @@ The first run downloads the matching Electron binary. Use **npm run dev** for th
 | Mission control | Follow dependencies, model tokens when reported and actual results. Pause dispatch, cancel a step, retry unfinished work or inspect recorded step timestamps without running actions. |
 | Windows | Discover external windows, request focus, move to either half of the primary display or choose an executable to open. Windows-specific behavior needs validation on your system. |
 
+Import the [reading session](examples/reading.json) to open three independent tools in parallel, or the [project launch](examples/project.json) for a gated development command. Select a target workspace, review the steps, then save.
+
 ![Automation editor](docs/images/studio.webp)
 
 ## Assistant and speech

@@ -3,6 +3,9 @@ import { type FileItem } from '../shared/bridge'
 import { type Space, uid, clean, panels } from '../shared/domain'
 import { call, change, desktop, edit, errorText, get, log, report } from './store'
 const handles = new Map<string, FileSystemDirectoryHandle>()
+export function releaseHandle(token: string) {
+  handles.delete(token)
+}
 const webWindow = window as typeof window & {
   showDirectoryPicker?: () => Promise<FileSystemDirectoryHandle>
 }
@@ -18,6 +21,7 @@ export async function chooseFolder(a: Space) {
       handles.set(token, dir)
       root = { token, name: dir.name }
     }
+    if (root && a.root && !desktop) releaseHandle(a.root.token)
     if (root) {
       edit(a.id, (s) => {
         s.root = root!

@@ -114,6 +114,7 @@ async function start() {
       return chosen.canceled ? null : db.grant(chosen.filePaths[0])
     },
     revoke: async (a) => db.revoke(a.token),
+    forget: async (a) => surfaces.forget(a.space),
     list: (a) => db.list(a.token, a.path),
     read: (a) => db.file(a.token, a.path),
     write: async (a) => {

@@ -270,3 +270,18 @@ test('analysis plans dispatch two independent roles and review before writing', 
   assert.deepEqual(f.steps[3].needs, [f.steps[1].id, f.steps[2].id])
   assert.equal(f.steps[4].kind, 'approval')
 })
+test('a saved project grant ends when its last workspace reference is removed', async () => {
+  const db = new Storage(':memory:'),
+    dir = await tmp(),
+    s = initial()
+  const root = await db.grant(dir)
+  s.spaces[0].root = s.spaces[1].root = root
+  db.save(s)
+  s.spaces.shift()
+  db.save(s)
+  assert.equal(await db.path(root.token), dir)
+  s.spaces.shift()
+  db.save(s)
+  await assert.rejects(() => db.path(root.token))
+  db.db.close()
+})

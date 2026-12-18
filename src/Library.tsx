@@ -28,6 +28,7 @@ import {
   setUI,
 } from './store'
 import { AppIcon, Dialog, Header, Empty, IconButton } from './ui'
+import { releaseHandle } from './services'
 import { System } from './System'
 import './library.css'
 const when = (at: number) => new Date(at).toLocaleString()
@@ -282,6 +283,7 @@ function Settings() {
                     async () => {
                       try {
                         if (desktop) await call('revoke', { token: a.root!.token })
+                        else releaseHandle(a.root!.token)
                         change((d) => {
                           for (const w of d.spaces) if (w.root?.token === a.root?.token) delete w.root
                         })

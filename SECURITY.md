@@ -17,6 +17,6 @@ Use private vulnerability reporting under the repository's Security tab when ava
 
 ## Removal and interruption
 
-Clear chat in Assistant, remove activity and completed missions in Activity, delete workspaces on the hub and remove saved automations in Automations. Delete the API key and revoke folders in Settings. A complete profile wipe also requires closing the app and removing its Electron user data directory, including browser partitions, or clearing site data in the browser edition. Back up wanted data first.
+Clear chat in Assistant, remove activity and completed missions in Activity, delete workspaces and their browser data on the hub and remove saved automations in Automations. Delete the API key and revoke folders in Settings. A complete profile wipe also requires closing the app and removing its Electron user data directory, including browser partitions, or clearing site data in the browser edition. Back up wanted data first.
 
 Stop all cancels queued missions and disables scheduled runs. It requests termination of active processes. External effects cannot be rolled back. Check the project and running processes after interruption before retrying a step. Portable packages are unsigned.

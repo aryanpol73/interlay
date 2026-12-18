@@ -387,7 +387,7 @@ export function Browser({ panel: p, space: a, hide }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const request = (action: 'show' | 'hide' | 'back' | 'forward' | 'reload' | 'inspect', extra = {}) =>
     call('browse', { space: a.id, id: p.id, action, ...extra })
-  const blocked = hide || !!controls
+  const blocked = hide || !!controls || !!error
   useEffect(
     () =>
       desktop?.subscribe((e) => {
@@ -462,6 +462,10 @@ export function Browser({ panel: p, space: a, hide }: Props) {
       err('Only HTTP and HTTPS addresses are allowed.')
       return
     }
+    if (dest === url) {
+      if (desktop) void request('reload')
+      else reload(nonce + 1)
+    }
     err('')
     set(dest)
     go(dest)
@@ -502,7 +506,11 @@ export function Browser({ panel: p, space: a, hide }: Props) {
         <IconButton
           label="Reload page"
           icon={RotateCw}
-          onClick={() => (desktop ? void request('reload') : reload(nonce + 1))}
+          onClick={() => {
+            err('')
+            if (desktop) void request('reload')
+            else reload(nonce + 1)
+          }}
         />
         <input
           value={raw}

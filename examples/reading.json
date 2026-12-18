@@ -1,0 +1,62 @@
+{
+  "id": "c69fb57f-a32e-4717-88d3-84f06fe55810",
+  "name": "Reading session",
+  "steps": [
+    {
+      "id": "3eacc27c-8dc2-4ca9-8a3d-c942904e983e",
+      "kind": "trigger",
+      "value": "",
+      "app": "notes",
+      "x": 30,
+      "y": 65,
+      "needs": []
+    },
+    {
+      "id": "b29f0d79-9353-4098-8767-486ff2d5198f",
+      "kind": "open",
+      "value": "",
+      "app": "browser",
+      "x": 250,
+      "y": 65,
+      "needs": [
+        "3eacc27c-8dc2-4ca9-8a3d-c942904e983e"
+      ]
+    },
+    {
+      "id": "87176afe-5fdb-4480-93a3-f0a0aeb0864f",
+      "kind": "open",
+      "value": "",
+      "app": "notes",
+      "x": 250,
+      "y": 181,
+      "needs": [
+        "3eacc27c-8dc2-4ca9-8a3d-c942904e983e"
+      ]
+    },
+    {
+      "id": "858b8f05-8348-4b51-8677-6399775ae31a",
+      "kind": "open",
+      "value": "",
+      "app": "pdf",
+      "x": 250,
+      "y": 297,
+      "needs": [
+        "3eacc27c-8dc2-4ca9-8a3d-c942904e983e"
+      ]
+    },
+    {
+      "id": "90c28fc2-7d9d-445b-bb9b-b07439976855",
+      "kind": "notify",
+      "value": "Reading tools are ready",
+      "app": "notes",
+      "x": 470,
+      "y": 181,
+      "needs": [
+        "b29f0d79-9353-4098-8767-486ff2d5198f",
+        "87176afe-5fdb-4480-93a3-f0a0aeb0864f",
+        "858b8f05-8348-4b51-8677-6399775ae31a"
+      ]
+    }
+  ],
+  "interval": 0
+}

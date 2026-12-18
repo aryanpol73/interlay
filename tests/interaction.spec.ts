@@ -113,3 +113,57 @@ test('duplicate, rename and delete a workspace', async ({ page: p }) => {
   await button(p, 'Delete workspace').click()
   await expect(p.locator('.space-card')).toHaveCount(3)
 })
+
+test('a local PDF renders and changes pages', async ({ page: p, context }) => {
+  const fixture = await context.newPage()
+  await fixture.setContent('<p style="break-after:page">First page</p><p>Second page</p>')
+  const pdf = await fixture.pdf()
+  await fixture.close()
+  await button(p, 'More').click()
+  await p.getByRole('dialog').getByText('PDF viewer').click()
+  await p
+    .locator('.pdf input')
+    .setInputFiles({ name: 'test.pdf', mimeType: 'application/pdf', buffer: pdf })
+  await expect(p.locator('.pdf')).toContainText('1 / 2')
+  await expect
+    .poll(() => p.locator('.pdf canvas').evaluate((c: HTMLCanvasElement) => c.width))
+    .toBeGreaterThan(300)
+  await button(p, 'Next page').click()
+  await expect(p.locator('.pdf')).toContainText('2 / 2')
+})
+
+test('widget controls share live task data', async ({ page: p }) => {
+  await button(p, 'More').click()
+  await p.getByRole('dialog').getByText('Widgets').click()
+  for (const label of ['Task progress', 'Task input', 'Task list']) {
+    await p.getByLabel('Widget', { exact: true }).selectOption(label)
+    await button(p, 'Add widget').click()
+  }
+  await p.getByLabel('New task').fill('First task')
+  await p.getByLabel('New task').press('Enter')
+  await expect(p.locator('progress')).toHaveAttribute('value', '0')
+  await p.getByLabel('Complete First task').check()
+  await expect(p.locator('progress')).toHaveAttribute('value', '1')
+})
+test('a due schedule creates one durable mission and advances its deadline', async ({ page: p }) => {
+  await button(p, 'Automations').click()
+  await button(p, 'Project startup').click()
+  await p.getByLabel('Repeat every').fill('30')
+  await button(p, 'Save').click()
+  await expect(p.getByRole('status')).toContainText('Automation saved')
+  await p.waitForTimeout(350)
+  await p.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('interlay-v1')!)
+    s.flows[0].next = Date.now() - 100
+    localStorage.setItem('interlay-v1', JSON.stringify(s))
+  })
+  await p.reload()
+  await button(p, 'Mission control').click()
+  await expect(p.locator('.mission-detail .status').first()).toHaveText('done')
+  await expect
+    .poll(() =>
+      p.evaluate(() => JSON.parse(localStorage.getItem('interlay-v1')!).flows[0].next > Date.now()),
+    )
+    .toBe(true)
+  await expect(p.locator('.mission-list button')).toHaveCount(1)
+})

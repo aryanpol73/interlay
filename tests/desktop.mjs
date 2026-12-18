@@ -1,10 +1,11 @@
-import { _electron as electron, expect } from '@playwright/test'
+import { _electron as electron, expect as playwrightExpect } from '@playwright/test'
 import { mkdir, mkdtemp, writeFile, readFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { strict as assert } from 'node:assert'
 import { createRequire } from 'node:module'
+const expect = playwrightExpect.configure({ timeout: 15000 })
 const require = createRequire(import.meta.url)
 const base = resolve('out/tests')
 await mkdir(base, { recursive: true })
@@ -200,6 +201,21 @@ try {
     await expect(page.getByLabel('Notes', { exact: true })).toHaveValue('Reviewed result')
     console.log('Two model roles, review, approval and append verified with local HTTP fixture')
   } else console.log('Model fixture skipped as port 11434 is in use')
+  await page.locator('aside').getByText('Workspace hub', { exact: true }).click()
+  await btn('Options for Testbench').click()
+  await btn('Delete').click()
+  await btn('Delete workspace').click()
+  await expect(btn('Open Testbench')).toHaveCount(0)
+  await expect
+    .poll(() =>
+      app.evaluate(
+        ({ webContents }, url) => webContents.getAllWebContents().some((w) => w.getURL() === url),
+        url,
+      ),
+    )
+    .toBe(false)
+  assert.equal(await readFile(join(project, 'message.txt'), 'utf8'), 'updated fixture')
+  console.log('Workspace deletion released browser views and kept project files')
 } catch (e) {
   if (page && !page.isClosed()) {
     console.log((await page.locator('body').innerText()).slice(0, 1200))
