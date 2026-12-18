@@ -1,0 +1,46 @@
+name: Verify and package
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui
+      - run: xvfb-run -a npm run test:desktop
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Interlay-Windows-x64
+          path: |
+            out/*.zip
+            out/*.sha256
+          if-no-files-found: error
+          compression-level: 0
+      - name: Exercise packaged executable
+        shell: pwsh
+        run: |
+          $env:INTERLAY_TEST_EXECUTABLE = (Get-ChildItem -Path out -Filter Interlay.exe -Recurse | Select-Object -First 1).FullName
+          if (-not $env:INTERLAY_TEST_EXECUTABLE) { throw "Executable missing" }
+          npm run test:desktop
